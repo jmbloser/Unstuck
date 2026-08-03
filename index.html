@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f6b6b">
+<title>Unstuck</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg-1:#f4f7f6;
+    --bg-2:#e7f0ee;
+    --teal:#3f6b6b;
+    --teal-dark:#2c4d4d;
+    --teal-light:#dcebe8;
+    --peach:#f3a980;
+    --peach-dark:#e08c5b;
+    --ink:#26363a;
+    --ink-soft:#5c6b6e;
+    --card:#ffffff;
+    --danger:#c1584a;
+    --radius:20px;
+    --shadow: 0 8px 24px rgba(38,54,58,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:0 0 40px;
+    position:relative;
+  }
+  .screen{ display:none; flex-direction:column; flex:1; padding:24px 22px 12px; animation:fadeIn .25s ease; }
+  .screen.active{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .topbar .brand{ font-weight:700; font-size:15px; letter-spacing:.02em; color:var(--teal-dark); }
+  .iconbtn{
+    background:none; border:none; cursor:pointer; padding:8px; border-radius:12px;
+    color:var(--ink-soft); font-size:20px; line-height:1;
+  }
+  .iconbtn:active{ background:rgba(0,0,0,0.06); }
+
+  .backrow{ display:flex; align-items:center; margin-bottom:6px; }
+  .backbtn{
+    background:none;border:none;cursor:pointer;color:var(--teal-dark);
+    font-size:15px;font-weight:600;padding:8px 6px 8px 0;display:flex;align-items:center;gap:4px;
+  }
+
+  h1{ font-size:26px; margin:6px 0 4px; color:var(--ink); }
+  h2{ font-size:21px; margin:4px 0 10px; color:var(--ink); }
+  p.lead{ color:var(--ink-soft); font-size:16px; line-height:1.5; margin:0 0 20px; }
+
+  .spacer{ flex:1; }
+
+  .bigbtn{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:28px;
+    width:220px; height:220px;
+    margin:14px auto 6px;
+    font-size:22px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 14px 30px rgba(63,107,107,0.35);
+    transition:transform .12s ease;
+  }
+  .bigbtn:active{ transform:scale(0.96); }
+  .bigbtn small{ font-weight:500; font-size:13px; opacity:.85; }
+
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+
+  .choice{
+    display:flex; align-items:center; gap:14px;
+    background:var(--card);
+    border:1px solid rgba(63,107,107,0.12);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:12px;
+    width:100%;
+    text-align:left;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+  .choice:active{ background:var(--teal-light); }
+  .choice.chosen{ border-color:var(--teal); background:var(--teal-light); }
+  .choice .emoji{ font-size:26px; }
+  .choice .sub{ display:block; font-weight:400; font-size:13px; color:var(--ink-soft); margin-top:2px; }
+
+  .btn{
+    display:block; width:100%; text-align:center;
+    background:var(--teal); color:#fff; border:none; border-radius:16px;
+    padding:16px; font-size:17px; font-weight:700; cursor:pointer; margin-top:10px;
+    text-decoration:none;
+  }
+  .btn:active{ background:var(--teal-dark); }
+  .btn.secondary{ background:var(--teal-light); color:var(--teal-dark); }
+  .btn.secondary:active{ background:#c9e0da; }
+  .btn.peach{ background:var(--peach); color:#4a2a12; }
+  .btn.peach:active{ background:var(--peach-dark); }
+  .btn.ghost{ background:none; color:var(--ink-soft); font-weight:600; box-shadow:none; }
+  .btn[disabled]{ opacity:.5; }
+
+  .linklike{ background:none; border:none; color:var(--teal-dark); font-weight:600; font-size:15px; cursor:pointer; text-decoration:underline; padding:8px; }
+
+  textarea, input[type=text], input[type=tel]{
+    width:100%; border:1px solid #d7e2df; border-radius:14px; padding:14px;
+    font-size:16px; font-family:inherit; color:var(--ink); background:#fff;
+    margin-bottom:10px;
+  }
+  textarea{ min-height:80px; resize:vertical; }
+  label{ font-size:13px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:6px; }
+
+  .chipsrow{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .chip{
+    background:var(--teal-light); color:var(--teal-dark); border:none; border-radius:999px;
+    padding:9px 14px; font-size:13.5px; font-weight:600; cursor:pointer;
+  }
+  .chip:active{ background:#c9e0da; }
+
+  .center{ text-align:center; }
+  .muted{ color:var(--ink-soft); font-size:14px; }
+  .tiny{ font-size:12.5px; color:var(--ink-soft); }
+
+  .progressdots{ display:flex; gap:6px; justify-content:center; margin:6px 0 18px; }
+  .progressdots span{ width:8px; height:8px; border-radius:50%; background:#d7e2df; }
+  .progressdots span.on{ background:var(--teal); }
+
+  .sensecount{
+    width:120px; height:120px; border-radius:50%;
+    background:var(--teal-light); color:var(--teal-dark);
+    display:flex; align-items:center; justify-content:center;
+    font-size:52px; font-weight:800; margin:10px auto 20px;
+  }
+
+  .breathwrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; }
+  .breathcircle{
+    width:150px; height:150px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #6fa3a3, var(--teal));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:20px; font-weight:700;
+    transition:transform 4s ease-in-out;
+    box-shadow:0 10px 30px rgba(63,107,107,0.35);
+  }
+  .breathcircle.grow{ transform:scale(1.5); }
+  .breathphase{ margin-top:26px; font-size:17px; font-weight:700; color:var(--teal-dark); }
+  .breathcount{ margin-top:6px; font-size:15px; color:var(--ink-soft); }
+
+  .countnum{
+    font-size:110px; font-weight:800; color:var(--teal); text-align:center;
+    margin:20px 0; line-height:1;
+  }
+
+  .contactcard{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .contactcard .who{ font-weight:700; font-size:16px; }
+  .contactcard .actions{ display:flex; gap:8px; }
+  .roundbtn{
+    background:var(--teal); color:#fff; border:none; border-radius:14px;
+    width:52px; height:52px; font-size:20px; display:flex; align-items:center; justify-content:center;
+    text-decoration:none; cursor:pointer;
+  }
+  .roundbtn.text{ background:var(--peach); color:#4a2a12; }
+
+  .feelrow{ display:flex; gap:10px; margin:12px 0 16px; }
+  .feelbtn{
+    flex:1; padding:14px 6px; border-radius:14px; border:1px solid #d7e2df; background:#fff;
+    font-size:14px; font-weight:600; cursor:pointer; color:var(--ink);
+  }
+  .feelbtn.selected{ background:var(--teal); color:#fff; border-color:var(--teal); }
+
+  .historyitem{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #eef2f1; font-size:14px; }
+  .historyitem:last-child{ border-bottom:none; }
+  .historyitem .t{ color:var(--ink-soft); font-size:12.5px; }
+
+  .home-hero{ text-align:center; margin-top:6px; }
+  .home-hero .hi{ font-size:15px; color:var(--ink-soft); margin-bottom:2px; }
+  .last-used{ text-align:center; margin-top:6px; }
+
+  footer.homefoot{ text-align:center; padding-top:8px; }
+
+  .crisisbox{
+    background:#fdf1ec; border:1px solid #f3d7c8; border-radius:16px; padding:14px 16px; font-size:13.5px; color:#7a4a34; line-height:1.5; margin-top:6px;
+  }
+  .crisisbox b{ display:block; margin-bottom:2px; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:var(--teal-dark); color:#fff; padding:12px 20px; border-radius:14px;
+    font-size:14px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .3s ease;
+    z-index:50; max-width:90%; text-align:center;
+  }
+  .toast.show{ opacity:1; }
+
+  .settingsblock{ margin-bottom:20px; }
+  .settingsblock h3{ font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); margin:0 0 8px; }
+  .contactrow{ display:flex; gap:8px; margin-bottom:8px; }
+  .contactrow input{ margin-bottom:0; }
+  .removebtn{ background:none; border:none; color:var(--danger); font-size:20px; cursor:pointer; padding:0 6px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section class="screen active" data-screen="home">
+    <div class="topbar">
+      <span class="brand">unstuck</span>
+      <button class="iconbtn" onclick="go('settings')" aria-label="Settings">&#9881;</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="home-hero">
+      <div class="hi" id="homeGreeting">hey</div>
+      <h1 id="homeTitle">Feeling stuck?</h1>
+      <p class="lead">You don't have to figure it out. Just tap the button and I'll walk you through it.</p>
+    </div>
+    <button class="bigbtn" onclick="go('checkin')">
+      I'm stuck
+      <small>tap to start</small>
+    </button>
+    <div class="center" style="margin-top:6px;">
+      <button class="linklike" onclick="go('menu')">or browse tools</button>
+    </div>
+    <div class="last-used" id="lastUsedBox"></div>
+    <div class="spacer"></div>
+    <footer class="homefoot">
+      <div class="tiny">Everything here stays on this device, just for you.</div>
+    </footer>
+  </section>
+
+  <!-- CHECK-IN -->
+  <section class="screen" data-screen="checkin">
+    <div class="backrow"><button class="backbtn" onclick="go('home')">&larr; back</button></div>
+    <h2>What's going on right now?</h2>
+    <p class="lead">Pick whatever feels closest &mdash; there's no wrong answer.</p>
+
+    <button class="choice" onclick="go('panicmenu')">
+      <span class="emoji">🌊</span>
+      <span>My mind is racing, or it feels like panic<span class="sub">racing heart, hard to breathe, too much at once</span></span>
+    </button>
+    <button class="choice" onclick="startTool('movecount')">
+      <span class="emoji">🧊</span>
+      <span>I'm frozen &mdash; I can't get myself to start<span class="sub">stuck in bed, stuck on the couch</span></span>
+    </button>
+    <button class="choice" onclick="startTool('taskbreak')">
+      <span class="emoji">🧩</span>
+      <span>This task feels too big<span class="sub">it's all piling up</span></span>
+    </button>
+    <button class="choice" onclick="startTool('callshortcut')">
+      <span class="emoji">💬</span>
+      <span>I just need to talk to someone<span class="sub">reach out, don't do this alone</span></span>
+    </button>
+    <button class="choice" onclick="startTool('grounding')">
+      <span class="emoji">🎲</span>
+      <span>Not sure &mdash; just pick something for me<span class="sub">I'll start with grounding</span></span>
+    </button>
+  </section>
+
+  <!-- PANIC / OVERWHELM MENU -->
+  <section class="screen" data-screen="panicmenu">
+    <div class="backrow"><button class="backbtn" onclick="go('checkin')">&larr; back</button></div>
+    <h2>Let's slow things down</h2>
+    <p class="lead">These all help with panic and overwhelm. Try whichever sounds right, or just start from the top.</p>
+    <button class="choice" onclick="startTool('breathing')">
+      <span class="emoji">🫧</span>
+      <span>Belly breathing<span class="sub">in for 4, hold for 4, out for 8</span></span>
+    </button>
+    <button class="choice" onclick="startTool('pmr')">
+      <span class="emoji">💪</span>
+      <span>Muscle relaxation<span class="sub">tense and release, head to toe</span></span>
+    </button>
+    <button class="choice" onclick="startTool('describe')">
+      <span class="emoji">🗣️</span>
+      <span>Describe something out loud<span class="sub">gets your thinking brain back online</span></span>
+    </button>
+    <button class="choice" onclick="startTool('temperature')">
+      <span class="emoji">🧊</span>
+      <span>Change the temperature<span class="sub">cold water, ice, a cold drink</span></span>
+    </button>
+    <button class="choice" onclick="startTool('grounding')">
+      <span class="emoji">🖐️</span>
+      <span>Five senses<span class="sub">notice and describe what's around you</span></span>
+    </button>
+  </section>
+
+  <!-- TOOL MENU -->
+  <section class="screen" data-screen="menu">
+    <div class="backrow"><button class="backbtn" onclick="go('home')">&larr; back</button></div>
+    <h2>Tools</h2>
+    <p class="lead">Jump straight to whichever one you want.</p>
+    <button class="choice" onclick="startTool('grounding')"><span class="emoji">🖐️</span><span>Grounding (5-4-3-2-1)</span></button>
+    <button class="choice" onclick="startTool('breathing')"><span class="emoji">🫧</span><span>Belly breathing</span></button>
+    <button class="choice" onclick="startTool('pmr')"><span class="emoji">💪</span><span>Muscle relaxation</span></button>
+    <button class="choice" onclick="startTool('describe')"><span class="emoji">🗣️</span><span>Describe something out loud</span></button>
+    <button class="choice" onclick="startTool('temperature')"><span class="emoji">🧊</span><span>Change the temperature</span></button>
+    <button class="choice" onclick="startTool('movecount')"><span class="emoji">⏱️</span><span>5-count to move</span></button>
+    <button class="choice" onclick="startTool('taskbreak')"><span class="emoji">🧩</span><span>Break a task down</span></button>
+    <button class="choice" onclick="startTool('callshortcut')"><span class="emoji">💬</span><span>Call or text someone</span></button>
+  </section>
+
+  <!-- GROUNDING -->
+  <section class="screen" data-screen="grounding">
+    <div class="backrow"><button class="backbtn" onclick="go('home')">&larr; exit</button></div>
+    <div class="progressdots" id="groundDots"></div>
+    <div id="groundContent" class="center"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="groundNextBtn" onclick="groundingNext()">Next</button>
+  </section>
+
+  <!-- BREATHING -->
+  <section class="screen" data-screen="breathing">
+    <div class="backrow"><button class="backbtn" onclick="stopBreathingAndGo('home')">&larr; exit</button></div>
+    <h2 class="center">Belly breathing</h2>
+    <p class="lead center">One hand on your chest, one on your belly. Try to keep the chest hand still and let the belly hand rise and fall. Breathe in through your nose, out through your mouth.</p>
+    <div class="breathwrap">
+      <div class="breathcircle" id="breathCircle">breathe</div>
+      <div class="breathphase" id="breathPhase">Get ready</div>
+      <div class="breathcount" id="breathRound">Round 1 of 4</div>
+    </div>
+    <button class="btn" id="breathStartBtn" onclick="startBreathing()">Start</button>
+    <button class="btn secondary" id="breathDoneBtn" style="display:none" onclick="finishTool('breathing')">I'm done</button>
+  </section>
+
+  <!-- PROGRESSIVE MUSCLE RELAXATION -->
+  <section class="screen" data-screen="pmr">
+    <div class="backrow"><button class="backbtn" onclick="stopPMRAndGo('home')">&larr; exit</button></div>
+    <h2 class="center">Muscle relaxation</h2>
+    <p class="lead center">Tense each muscle group as you breathe in, hold it tight, then let go completely as you breathe out. We'll work from your hand up through the rest of your body.</p>
+    <div class="progressdots" id="pmrDots"></div>
+    <div class="breathwrap">
+      <div class="breathcircle" id="pmrCircle">ready</div>
+      <div class="breathphase" id="pmrPhase">Get ready</div>
+      <div class="breathcount" id="pmrPart">Hands</div>
+    </div>
+    <button class="btn" id="pmrStartBtn" onclick="startPMR()">Start</button>
+    <button class="btn secondary" id="pmrDoneBtn" style="display:none" onclick="finishTool('pmr')">I'm done</button>
+  </section>
+
+  <!-- DESCRIBE OUT LOUD -->
+  <section class="screen" data-screen="describe">
+    <div class="backrow"><button class="backbtn" onclick="go('home')">&larr; exit</button></div>
+    <h2>Describe something out loud</h2>
+    <p class="lead">Pick an everyday task you know by heart, then narrate it out loud, one small motion at a time. Saying it out loud in detail helps your thinking brain come back online.</p>
+    <div class="chipsrow">
+      <button class="chip" onclick="setDescribeTask('Walking to my car')">Walking to my car</button>
+      <button class="chip" onclick="setDescribeTask('Making a cup of coffee or tea')">Making coffee/tea</button>
+      <button class="chip" onclick="setDescribeTask('Getting ready for bed')">Getting ready for bed</button>
+      <button class="chip" onclick="setDescribeTask('Tying my shoes')">Tying my shoes</button>
+    </div>
+    <label for="describeTaskInput">Or type your own everyday task</label>
+    <input type="text" id="describeTaskInput" placeholder="e.g., walking to my car">
+    <div class="card" id="describeExampleCard" style="display:none">
+      <p class="tiny" style="margin:0 0 8px;"><b>Example, for walking to my car:</b></p>
+      <p class="tiny" style="margin:0;">Stand up. Turn off the lights. Walk to the door, open it, walk through, close it behind me. Walk to the coat rack. Put on my coat, hat, gloves. Pick up my bag. Open the garage door and walk through, close it. Push the button to open the garage door. Walk down the steps to the car. Put my hand on the door handle, open it, get in, close the door.</p>
+    </div>
+    <label for="describeStepInput">Say the next step out loud, then type a few words for it</label>
+    <input type="text" id="describeStepInput" placeholder="e.g., stand up">
+    <button class="btn secondary" onclick="addDescribeStep()">Add this step</button>
+    <div id="describeStepsList" class="card" style="display:none"></div>
+    <button class="btn" onclick="finishTool('describe')">I'm done</button>
+  </section>
+
+  <!-- CHANGE THE TEMPERATURE -->
+  <section class="screen" data-screen="temperature">
+    <div class="backrow"><button class="backbtn" onclick="go('home')">&larr; exit</button></div>
+    <h2>Change the temperature</h2>
+    <p class="lead">A jolt of cold can pull your body out of panic mode. Pick one and go do it &mdash; this app will still be here.</p>
+    <button class="choice" onclick="markTempDone(this)"><span class="emoji">🚿</span><span>Cold water on your face or wrists, or a cold shower</span></button>
+    <button class="choice" onclick="markTempDone(this)"><span class="emoji">🧊</span><span>Hold an ice cube or a cold pack</span></button>
+    <button class="choice" onclick="markTempDone(this)"><span class="emoji">🥤</span><span>Drink something cold</span></button>
+    <button class="choice" onclick="markTempDone(this)"><span class="emoji">🥶</span><span>Frozen peas or a cold pack on the back of your neck</span></button>
+    <p class="muted center">Tap the one you're trying, then go do it.</p>
+    <button class="btn" onclick="finishTool('temperature')">Done</button>
+  </section>
+
+  <!-- MOVE COUNTDOWN -->
+  <section class="screen" data-screen="movecount">
+    <div class="backrow"><button class="backbtn" onclick="exitMove()">&larr; exit</button></div>
+    <div id="moveSetup">
+      <h2>5-count to move</h2>
+      <p class="lead">Pick one small physical thing you'll do the second the count hits zero.</p>
+      <div class="chipsrow">
+        <button class="chip" onclick="setMoveAction('Sit up')">Sit up</button>
+        <button class="chip" onclick="setMoveAction('Put feet on the floor')">Feet on floor</button>
+        <button class="chip" onclick="setMoveAction('Stand up')">Stand up</button>
+        <button class="chip" onclick="setMoveAction('Open the curtains')">Open curtains</button>
+        <button class="chip" onclick="setMoveAction('Drink some water')">Drink water</button>
+      </div>
+      <label for="moveInput">Or type your own</label>
+      <input type="text" id="moveInput" placeholder="e.g., stand up">
+      <button class="btn" onclick="beginMoveCountdown()">Start the countdown</button>
+    </div>
+    <div id="moveCountdownBox" style="display:none">
+      <p class="lead center" id="moveActionLabel"></p>
+      <div class="countnum" id="moveNum">5</div>
+    </div>
+    <div id="moveGoBox" style="display:none" class="center">
+      <div style="font-size:60px;">🚀</div>
+      <h2>Go</h2>
+      <p class="lead">Do it now &mdash; just that one thing.</p>
+      <button class="btn" onclick="finishTool('movecount')">I did it</button>
+      <button class="btn secondary" onclick="resetMoveCountdown()">Try again</button>
+    </div>
+  </section>
+
+  <!-- TASK BREAKDOWN -->
+  <section class="screen" data-screen="taskbreak">
+    <div class="backrow"><button class="backbtn" onclick="exitTaskBreak()">&larr; exit</button></div>
+    <h2>Break it down</h2>
+    <div id="taskStep1">
+      <label for="taskBig">What's the task that feels big?</label>
+      <textarea id="taskBig" placeholder="e.g., clean my room, reply to that email, do the reading for class"></textarea>
+      <button class="btn" onclick="taskStepNext()">Next</button>
+    </div>
+    <div id="taskStep2" style="display:none">
+      <p class="lead">What's the <b>tiniest</b> possible first step? Something under 2 minutes.</p>
+      <div class="chipsrow">
+        <button class="chip" onclick="setTinyStep('Open the laptop / notebook')">Open the laptop</button>
+        <button class="chip" onclick="setTinyStep('Put on one shoe')">Put on one shoe</button>
+        <button class="chip" onclick="setTinyStep('Write one sentence')">Write one sentence</button>
+        <button class="chip" onclick="setTinyStep('Pick up one item')">Pick up one item</button>
+        <button class="chip" onclick="setTinyStep('Fill a glass of water')">Fill a glass of water</button>
+      </div>
+      <input type="text" id="tinyStepInput" placeholder="type your tiny first step">
+      <button class="btn" onclick="taskStepStart()">Start a 5-minute timer for just this</button>
+      <button class="btn secondary" onclick="finishTool('taskbreak')">Skip timer, I've got it</button>
+    </div>
+    <div id="taskStep3" style="display:none" class="center">
+      <p class="lead" id="tinyStepLabel"></p>
+      <div class="countnum" id="taskTimer">5:00</div>
+      <p class="muted">Just this one small thing. That's the whole job right now.</p>
+      <button class="btn" onclick="finishTool('taskbreak')">Done for now</button>
+      <button class="btn secondary" onclick="skipToSmallerStep()">Even this is too much &mdash; make it smaller</button>
+    </div>
+  </section>
+
+  <!-- CALL / TEXT SHORTCUT -->
+  <section class="screen" data-screen="callshortcut">
+    <div class="backrow"><button class="backbtn" onclick="go('home')">&larr; exit</button></div>
+    <h2>Reach out</h2>
+    <p class="lead">You don't have to explain everything. Even "hey, having a rough time" is enough.</p>
+    <div id="contactList"></div>
+    <button class="btn secondary" onclick="go('settings')">Add or edit a contact</button>
+    <div class="crisisbox">
+      <b>If things feel like an emergency</b>
+      In the US you can call or text <b>988</b> (Suicide &amp; Crisis Lifeline), or text <b>HOME</b> to <b>741741</b> (Crisis Text Line) &mdash; free, 24/7.
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="finishTool('callshortcut')">I reached out / I'm okay for now</button>
+  </section>
+
+  <!-- WRAP UP -->
+  <section class="screen" data-screen="wrapup">
+    <div class="spacer"></div>
+    <div class="center">
+      <div style="font-size:46px;">🌿</div>
+      <h2>You did that.</h2>
+      <p class="lead">That counts, even if it feels small.</p>
+    </div>
+    <label>How do you feel now?</label>
+    <div class="feelrow" id="feelRow">
+      <button class="feelbtn" data-val="better" onclick="selectFeel(this)">Better</button>
+      <button class="feelbtn" data-val="same" onclick="selectFeel(this)">About the same</button>
+      <button class="feelbtn" data-val="worse" onclick="selectFeel(this)">Still rough</button>
+    </div>
+    <label for="wrapNote">Want to jot anything down? (optional)</label>
+    <textarea id="wrapNote" placeholder="totally optional, just for you"></textarea>
+    <button class="btn" onclick="saveWrapup()">Save &amp; go home</button>
+    <button class="btn secondary" onclick="go('checkin')">Try another tool</button>
+    <div class="spacer"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" data-screen="settings">
+    <div class="backrow"><button class="backbtn" onclick="go('home')">&larr; back</button></div>
+    <h2>Settings</h2>
+
+    <div class="settingsblock">
+      <h3>Your name</h3>
+      <input type="text" id="settingName" placeholder="What should this app call you?">
+    </div>
+
+    <div class="settingsblock">
+      <h3>Support contacts</h3>
+      <div id="contactEditList"></div>
+      <button class="btn secondary" onclick="addContactRow()">+ Add a contact</button>
+    </div>
+
+    <div class="settingsblock">
+      <button class="btn" onclick="saveSettings()">Save settings</button>
+    </div>
+
+    <div class="settingsblock">
+      <h3>Recent check-ins</h3>
+      <div id="historyList" class="card"></div>
+      <button class="linklike" onclick="clearHistory()">Clear history</button>
+    </div>
+
+    <div class="settingsblock">
+      <h3>About</h3>
+      <p class="tiny">Everything you enter here is stored only on this device (in your browser's local storage). Nothing is uploaded or shared. This app is a set of simple tools &mdash; it isn't a replacement for your therapist or medication, just something to lean on between sessions.</p>
+      <div class="crisisbox">
+        <b>In crisis?</b>
+        US: call or text <b>988</b>, or text <b>HOME</b> to <b>741741</b>.
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- storage ---------- */
+const STORE_KEY = 'unstuck_settings_v1';
+const HIST_KEY = 'unstuck_history_v1';
+
+function loadSettings(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || { name:'', contacts:[] }; }
+  catch(e){ return { name:'', contacts:[] }; }
+}
+function saveSettingsRaw(s){ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(HIST_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveHistory(h){ localStorage.setItem(HIST_KEY, JSON.stringify(h)); }
+
+let settings = loadSettings();
+let history = loadHistory();
+let currentTool = null;
+let currentFeel = null;
+
+/* ---------- navigation ---------- */
+function go(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const target = document.querySelector('.screen[data-screen="'+screen+'"]');
+  if(target) target.classList.add('active');
+  window.scrollTo(0,0);
+  if(screen === 'home') renderHome();
+  if(screen === 'settings') renderSettings();
+  if(screen === 'callshortcut') renderContactList();
+}
+
+function startTool(tool){
+  currentTool = tool;
+  if(tool === 'grounding') initGrounding();
+  if(tool === 'movecount') initMoveCountdown();
+  if(tool === 'taskbreak') initTaskBreak();
+  if(tool === 'breathing') initBreathing();
+  if(tool === 'pmr') initPMR();
+  if(tool === 'describe') initDescribe();
+  if(tool === 'temperature') initTemperature();
+  go(tool);
+}
+
+function finishTool(tool){
+  currentTool = tool;
+  currentFeel = null;
+  document.querySelectorAll('#feelRow .feelbtn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('wrapNote').value = '';
+  go('wrapup');
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  document.getElementById('homeGreeting').textContent = settings.name ? ('hey ' + settings.name) : 'hey';
+  const box = document.getElementById('lastUsedBox');
+  if(history.length){
+    const last = history[history.length-1];
+    const label = toolLabel(last.tool);
+    box.innerHTML = '<div class="muted">Last time, ' + label + ' helped a bit. You have used these tools ' + history.length + ' time' + (history.length===1?'':'s') + '.</div>';
+  } else {
+    box.innerHTML = '';
+  }
+}
+function toolLabel(t){
+  return {grounding:'grounding', breathing:'belly breathing', pmr:'muscle relaxation', describe:'describing something out loud', temperature:'changing the temperature', movecount:'the 5-count', taskbreak:'breaking the task down', callshortcut:'reaching out'}[t] || t;
+}
+
+/* ---------- grounding ---------- */
+const groundSteps = [
+  {n:5, sense:'see', prompt:'Find 5 things you can see. Describe each one out loud — color, shape, size.'},
+  {n:4, sense:'touch', prompt:'Touch 4 things. Describe how each feels — texture, temperature, weight.'},
+  {n:3, sense:'hear', prompt:'Listen for 3 sounds. Name each one.'},
+  {n:2, sense:'smell', prompt:'Find 2 things you can smell (or usually like the smell of). Describe the scent.'},
+  {n:1, sense:'taste', prompt:'Notice 1 thing you can taste, or one thing you like about yourself. Describe it.'}
+];
+let groundIdx = 0;
+function initGrounding(){ groundIdx = 0; renderGround(); }
+function renderGround(){
+  const dots = document.getElementById('groundDots');
+  dots.innerHTML = groundSteps.map((_,i)=>'<span class="'+(i<=groundIdx?'on':'')+'"></span>').join('');
+  const step = groundSteps[groundIdx];
+  const content = document.getElementById('groundContent');
+  content.innerHTML =
+    '<div class="sensecount">'+step.n+'</div>'+
+    '<h2>'+step.prompt+'</h2>'+
+    '<p class="muted">Out loud if you can. Take your time with each one.</p>';
+  document.getElementById('groundNextBtn').textContent = (groundIdx === groundSteps.length-1) ? "I'm done" : 'Next';
+}
+function groundingNext(){
+  if(groundIdx < groundSteps.length-1){
+    groundIdx++;
+    renderGround();
+  } else {
+    finishTool('grounding');
+  }
+}
+
+/* ---------- breathing (belly breathing: in 4 / hold 4 / out 8) ---------- */
+let breathTimer = null;
+let breathRound = 0;
+const BREATH_ROUNDS = 4;
+const BREATH_PHASES = [
+  { label: 'Breathe in', seconds: 4, grow: true },
+  { label: 'Hold', seconds: 4, grow: true },
+  { label: 'Breathe out', seconds: 8, grow: false }
+];
+function initBreathing(){
+  breathRound = 0;
+  clearTimeout(breathTimer);
+  const circle = document.getElementById('breathCircle');
+  circle.classList.remove('grow');
+  circle.style.transitionDuration = '4s';
+  document.getElementById('breathPhase').textContent = 'Get ready';
+  document.getElementById('breathRound').textContent = 'Round 1 of ' + BREATH_ROUNDS;
+  document.getElementById('breathStartBtn').style.display = 'block';
+  document.getElementById('breathDoneBtn').style.display = 'none';
+}
+function startBreathing(){
+  document.getElementById('breathStartBtn').style.display = 'none';
+  document.getElementById('breathDoneBtn').style.display = 'block';
+  breathRound = 0;
+  runBreathCycle();
+}
+function runBreathCycle(){
+  if(currentTool !== 'breathing') return;
+  if(breathRound >= BREATH_ROUNDS){
+    document.getElementById('breathPhase').textContent = 'Nicely done';
+    return;
+  }
+  breathRound++;
+  document.getElementById('breathRound').textContent = 'Round ' + breathRound + ' of ' + BREATH_ROUNDS;
+  runBreathPhase(0);
+}
+function runBreathPhase(i){
+  if(currentTool !== 'breathing') return;
+  if(i >= BREATH_PHASES.length){
+    runBreathCycle();
+    return;
+  }
+  const phase = BREATH_PHASES[i];
+  const circle = document.getElementById('breathCircle');
+  circle.style.transitionDuration = phase.seconds + 's';
+  document.getElementById('breathPhase').textContent = phase.label;
+  if(phase.grow) circle.classList.add('grow'); else circle.classList.remove('grow');
+  clearTimeout(breathTimer);
+  breathTimer = setTimeout(()=> runBreathPhase(i+1), phase.seconds*1000);
+}
+function stopBreathingAndGo(screen){
+  clearTimeout(breathTimer);
+  go(screen);
+}
+
+/* ---------- progressive muscle relaxation ---------- */
+const PMR_PARTS = ['Hands — make a fist','Arms — curl toward your shoulders','Shoulders — shrug up to your ears','Face — scrunch it up','Stomach — tighten your core','Legs — press feet into the floor','Feet — curl your toes'];
+const PMR_PHASES = [
+  { label: 'Tense it — breathe in', seconds: 4, grow: true },
+  { label: 'Hold it tight', seconds: 4, grow: true },
+  { label: 'Let go completely — breathe out', seconds: 8, grow: false }
+];
+let pmrIndex = 0;
+let pmrTimer = null;
+function initPMR(){
+  pmrIndex = 0;
+  clearTimeout(pmrTimer);
+  const circle = document.getElementById('pmrCircle');
+  circle.classList.remove('grow');
+  circle.style.transitionDuration = '4s';
+  document.getElementById('pmrPhase').textContent = 'Get ready';
+  document.getElementById('pmrPart').textContent = PMR_PARTS[0];
+  document.getElementById('pmrDots').innerHTML = PMR_PARTS.map(()=>'<span></span>').join('');
+  document.getElementById('pmrStartBtn').style.display = 'block';
+  document.getElementById('pmrDoneBtn').style.display = 'none';
+}
+function startPMR(){
+  document.getElementById('pmrStartBtn').style.display = 'none';
+  document.getElementById('pmrDoneBtn').style.display = 'block';
+  pmrIndex = 0;
+  runPMRPart();
+}
+function runPMRPart(){
+  if(currentTool !== 'pmr') return;
+  if(pmrIndex >= PMR_PARTS.length){
+    document.getElementById('pmrPhase').textContent = 'Nicely done';
+    document.getElementById('pmrPart').textContent = 'All done';
+    return;
+  }
+  const dots = document.querySelectorAll('#pmrDots span');
+  dots.forEach((d,i)=> d.classList.toggle('on', i<=pmrIndex));
+  document.getElementById('pmrPart').textContent = PMR_PARTS[pmrIndex];
+  runPMRPhase(0);
+}
+function runPMRPhase(i){
+  if(currentTool !== 'pmr') return;
+  if(i >= PMR_PHASES.length){
+    pmrIndex++;
+    runPMRPart();
+    return;
+  }
+  const phase = PMR_PHASES[i];
+  const circle = document.getElementById('pmrCircle');
+  circle.style.transitionDuration = phase.seconds + 's';
+  document.getElementById('pmrPhase').textContent = phase.label;
+  if(phase.grow) circle.classList.add('grow'); else circle.classList.remove('grow');
+  clearTimeout(pmrTimer);
+  pmrTimer = setTimeout(()=> runPMRPhase(i+1), phase.seconds*1000);
+}
+function stopPMRAndGo(screen){
+  clearTimeout(pmrTimer);
+  go(screen);
+}
+
+/* ---------- describe something out loud ---------- */
+let describeSteps = [];
+function initDescribe(){
+  describeSteps = [];
+  document.getElementById('describeTaskInput').value = '';
+  document.getElementById('describeStepInput').value = '';
+  document.getElementById('describeExampleCard').style.display = 'none';
+  document.getElementById('describeStepsList').style.display = 'none';
+  document.getElementById('describeStepsList').innerHTML = '';
+}
+function setDescribeTask(t){
+  document.getElementById('describeTaskInput').value = t;
+  document.getElementById('describeExampleCard').style.display = (t === 'Walking to my car') ? 'block' : 'none';
+}
+function addDescribeStep(){
+  const input = document.getElementById('describeStepInput');
+  const val = input.value.trim();
+  if(!val) return;
+  describeSteps.push(val);
+  input.value = '';
+  const list = document.getElementById('describeStepsList');
+  list.style.display = 'block';
+  list.innerHTML = describeSteps.map((s,i)=>'<div class="historyitem"><span>'+(i+1)+'. '+escapeHtml(s)+'</span></div>').join('');
+  input.focus();
+}
+
+/* ---------- change the temperature ---------- */
+function initTemperature(){
+  document.querySelectorAll('[data-screen="temperature"] .choice').forEach(b=>b.classList.remove('chosen'));
+}
+function markTempDone(btn){
+  btn.classList.toggle('chosen');
+}
+
+/* ---------- move countdown ---------- */
+let moveAction = '';
+let moveInterval = null;
+function initMoveCountdown(){
+  moveAction = '';
+  document.getElementById('moveInput').value = '';
+  document.getElementById('moveSetup').style.display = 'block';
+  document.getElementById('moveCountdownBox').style.display = 'none';
+  document.getElementById('moveGoBox').style.display = 'none';
+}
+function setMoveAction(a){
+  moveAction = a;
+  document.getElementById('moveInput').value = a;
+}
+function beginMoveCountdown(){
+  const typed = document.getElementById('moveInput').value.trim();
+  moveAction = typed || moveAction || 'Move';
+  document.getElementById('moveSetup').style.display = 'none';
+  document.getElementById('moveCountdownBox').style.display = 'block';
+  document.getElementById('moveActionLabel').textContent = 'On zero: ' + moveAction;
+  let n = 5;
+  document.getElementById('moveNum').textContent = n;
+  clearInterval(moveInterval);
+  moveInterval = setInterval(()=>{
+    n--;
+    if(n > 0){
+      document.getElementById('moveNum').textContent = n;
+    } else {
+      clearInterval(moveInterval);
+      document.getElementById('moveCountdownBox').style.display = 'none';
+      document.getElementById('moveGoBox').style.display = 'block';
+    }
+  }, 800);
+}
+function resetMoveCountdown(){
+  document.getElementById('moveGoBox').style.display = 'none';
+  document.getElementById('moveSetup').style.display = 'block';
+}
+function exitMove(){
+  clearInterval(moveInterval);
+  go('home');
+}
+
+/* ---------- task breakdown ---------- */
+let tinyStep = '';
+let taskTimerInterval = null;
+function initTaskBreak(){
+  document.getElementById('taskBig').value = '';
+  document.getElementById('tinyStepInput').value = '';
+  tinyStep = '';
+  document.getElementById('taskStep1').style.display = 'block';
+  document.getElementById('taskStep2').style.display = 'none';
+  document.getElementById('taskStep3').style.display = 'none';
+  clearInterval(taskTimerInterval);
+}
+function taskStepNext(){
+  document.getElementById('taskStep1').style.display = 'none';
+  document.getElementById('taskStep2').style.display = 'block';
+}
+function setTinyStep(s){
+  tinyStep = s;
+  document.getElementById('tinyStepInput').value = s;
+}
+function taskStepStart(){
+  const typed = document.getElementById('tinyStepInput').value.trim();
+  tinyStep = typed || tinyStep || 'the tiny first step';
+  document.getElementById('taskStep2').style.display = 'none';
+  document.getElementById('taskStep3').style.display = 'block';
+  document.getElementById('tinyStepLabel').textContent = 'Just this: ' + tinyStep;
+  runTaskTimer(5*60);
+}
+function runTaskTimer(seconds){
+  clearInterval(taskTimerInterval);
+  let remaining = seconds;
+  updateTaskTimerDisplay(remaining);
+  taskTimerInterval = setInterval(()=>{
+    remaining--;
+    updateTaskTimerDisplay(remaining);
+    if(remaining <= 0){
+      clearInterval(taskTimerInterval);
+      toast("Time's up — however far you got is real progress.");
+    }
+  }, 1000);
+}
+function updateTaskTimerDisplay(remaining){
+  const m = Math.max(0, Math.floor(remaining/60));
+  const s = Math.max(0, remaining % 60);
+  document.getElementById('taskTimer').textContent = m + ':' + (s<10?'0':'') + s;
+}
+function skipToSmallerStep(){
+  clearInterval(taskTimerInterval);
+  document.getElementById('taskStep3').style.display = 'none';
+  document.getElementById('taskStep2').style.display = 'block';
+}
+function exitTaskBreak(){
+  clearInterval(taskTimerInterval);
+  go('home');
+}
+
+/* ---------- call/text ---------- */
+function renderContactList(){
+  const box = document.getElementById('contactList');
+  if(!settings.contacts || !settings.contacts.length){
+    box.innerHTML = '<p class="muted">No contacts saved yet. Add one in settings so it is ready when you need it.</p>';
+    return;
+  }
+  box.innerHTML = settings.contacts.map(c=>
+    '<div class="card contactcard">'+
+      '<div class="who">'+escapeHtml(c.name)+'</div>'+
+      '<div class="actions">'+
+        '<a class="roundbtn" href="tel:'+encodeURIComponent(c.phone)+'" aria-label="Call">&#128222;</a>'+
+        '<a class="roundbtn text" href="sms:'+encodeURIComponent(c.phone)+'" aria-label="Text">&#128172;</a>'+
+      '</div>'+
+    '</div>'
+  ).join('');
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------- wrapup ---------- */
+function selectFeel(btn){
+  document.querySelectorAll('#feelRow .feelbtn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  currentFeel = btn.dataset.val;
+}
+function saveWrapup(){
+  const note = document.getElementById('wrapNote').value.trim();
+  history.push({ ts: Date.now(), tool: currentTool, feel: currentFeel, note: note });
+  if(history.length > 200) history = history.slice(-200);
+  saveHistory(history);
+  toast('Saved. Be gentle with yourself.');
+  go('home');
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.getElementById('settingName').value = settings.name || '';
+  renderContactEditList();
+  renderHistoryList();
+}
+function renderContactEditList(){
+  const wrap = document.getElementById('contactEditList');
+  wrap.innerHTML = '';
+  (settings.contacts||[]).forEach((c, i)=>{
+    const row = document.createElement('div');
+    row.className = 'contactrow';
+    row.innerHTML =
+      '<input type="text" placeholder="Name" value="'+escapeHtml(c.name)+'" data-idx="'+i+'" data-field="name">'+
+      '<input type="tel" placeholder="Phone" value="'+escapeHtml(c.phone)+'" data-idx="'+i+'" data-field="phone">'+
+      '<button class="removebtn" onclick="removeContactRow('+i+')" aria-label="Remove">&times;</button>';
+    wrap.appendChild(row);
+  });
+}
+function addContactRow(){
+  settings.contacts = settings.contacts || [];
+  settings.contacts.push({name:'', phone:''});
+  renderContactEditList();
+}
+function removeContactRow(i){
+  settings.contacts.splice(i,1);
+  renderContactEditList();
+}
+function saveSettings(){
+  settings.name = document.getElementById('settingName').value.trim();
+  const wrap = document.getElementById('contactEditList');
+  const rows = wrap.querySelectorAll('.contactrow');
+  const contacts = [];
+  rows.forEach(row=>{
+    const name = row.querySelector('[data-field="name"]').value.trim();
+    const phone = row.querySelector('[data-field="phone"]').value.trim();
+    if(name || phone) contacts.push({name: name || 'Contact', phone});
+  });
+  settings.contacts = contacts;
+  saveSettingsRaw(settings);
+  toast('Settings saved');
+}
+function renderHistoryList(){
+  const box = document.getElementById('historyList');
+  if(!history.length){ box.innerHTML = '<p class="muted">Nothing yet.</p>'; return; }
+  const recent = history.slice(-10).reverse();
+  box.innerHTML = recent.map(h=>{
+    const d = new Date(h.ts);
+    const dateStr = d.toLocaleDateString(undefined,{month:'short', day:'numeric'}) + ' ' + d.toLocaleTimeString(undefined,{hour:'numeric', minute:'2-digit'});
+    return '<div class="historyitem"><span>'+toolLabel(h.tool)+(h.feel?(' — '+h.feel):'')+'</span><span class="t">'+dateStr+'</span></div>';
+  }).join('');
+}
+function clearHistory(){
+  if(confirm('Clear all saved check-ins? This cannot be undone.')){
+    history = [];
+    saveHistory(history);
+    renderHistoryList();
+    renderHome();
+    toast('History cleared');
+  }
+}
+
+/* ---------- init ---------- */
+renderHome();
+
+/* register service worker if available (only works when hosted over http/https) */
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
